@@ -1,0 +1,987 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "timezone": "Asia/Hong_Kong",
+  "source_digest": "/workspace/vuln-digest/2026-12-15-data-leak.md",
+  "waf_engine": {
+    "inspection": "buildInspectionText: method + decoded path + headers JSON (sortedKeys) + body/decoded, joined by spaces",
+    "matcher": "NSRegularExpression (ICU)",
+    "notes": "Patterns are matched against the full inspection text. (?i) enables case-insensitive matching."
+  },
+  "generated_at": "2026-12-15T23:21:22+08:00",
+  "stats": {
+    "list_items": 99,
+    "cves_with_rules": 23,
+    "rule_count": 25,
+    "not_blockable_count": 76,
+    "block_count": 8,
+    "alert_count": 17
+  },
+  "rules": [
+    {
+      "id": "2026-12-15-001",
+      "cve": "CVE-2026-120523",
+      "name": "UserPro form_role 權限提升（userpro_fbconnect）",
+      "pattern": "(?i)(?:action[\"\\s:=]+userpro_fbconnect|userpro_fbconnect).{0,200}form_role|form_role.{0,200}(?:action[\"\\s:=]+userpro_fbconnect|userpro_fbconnect)",
+      "score": 90,
+      "action": "block",
+      "category": "direct",
+      "product": "WordPress UserPro",
+      "description": "比對 WordPress admin-ajax 中 userpro_fbconnect 動作與 form_role 參數同時出現。公開描述指未經認證可經此 AJAX 動作指定任意角色。",
+      "confidence": "high",
+      "false_positive_note": "正常 UserPro Facebook 連線流程亦可能帶 form_role；若業務需要可改 detect。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-002",
+      "cve": "CVE-2026-120523",
+      "name": "UserPro AJAX userpro_fbconnect 動作",
+      "pattern": "(?i)(?:wp-admin/admin-ajax\\.php|admin-ajax\\.php).{0,120}userpro_fbconnect|action[\"\\s:=]+userpro_fbconnect",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress UserPro",
+      "description": "偵測指向 UserPro Facebook 連線 AJAX 動作的請求（公開描述中的 wp_ajax_nopriv_userpro_fbconnect）。單獨出現未必是攻擊，故僅 detect。",
+      "confidence": "medium",
+      "false_positive_note": "合法 Facebook 登入會觸發。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-003",
+      "cve": "CVE-2026-83529",
+      "name": "Front End Users 外掛前端表單路徑",
+      "pattern": "(?i)front-end-only-users|ewd-feup-|FEUP_User_Submitted",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress Front End Users",
+      "description": "偵測 WordPress Front End Users（front-end-only-users）外掛相關路徑或欄位名。公開資料指未經認證可經前端表單更改任意使用者電郵／密碼，但未公佈單一固定端點名稱，故以外掛特徵作 detect。",
+      "confidence": "medium",
+      "false_positive_note": "網站正常使用該外掛時會命中；建議配合帳戶變更相關參數再升級為 block。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-004",
+      "cve": "CVE-2026-132146",
+      "name": "Kubysoft API /app 錯誤回應憑證洩露（DBToken）",
+      "pattern": "(?i)/app(?:\\?|\\s|/|$)[\\s\\S]{0,160}DBToken|DBToken[\\s\\S]{0,160}/app(?:\\?|\\s|/|$)",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "Kubysoft API",
+      "description": "比對 Kubysoft API 的 /app 端點，並同時出現 DBToken。公開描述指 DBToken 無效或空白時，錯誤回應會包含資料庫憑證。",
+      "confidence": "high",
+      "false_positive_note": "只在流量經過此 API 時有意義。已要求 /app 與 DBToken 同時出現，避免其他產品單靠 DBToken 參數誤擋。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-005",
+      "cve": "CVE-2026-151643",
+      "name": "ToolJet 公開 login-configs 洩漏 LDAP bind 密碼",
+      "pattern": "(?i)/api/login-configs/public",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "ToolJet",
+      "description": "比對 ToolJet 的 /api/login-configs/public。公開描述指未經認證可經此端點取得 LDAP bind 密碼。",
+      "confidence": "high",
+      "false_positive_note": "若業務確實需要公開登入設定，改為 detect 並檢查回應。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-006",
+      "cve": "CVE-2026-151905",
+      "name": "frago /api/file 擁有者區檔案存取",
+      "pattern": "(?i)/api/file(?:\\?|/|\\s|$)",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "frago",
+      "description": "偵測公開描述中 frago 的 GET/POST /api/file。DNS rebinding 可繞過認證讀寫任意路徑；因 /api/file 在其他產品亦常見，預設 detect。",
+      "confidence": "medium",
+      "false_positive_note": "其他應用的 /api/file 會誤報；可按主機／埠收窄。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-007",
+      "cve": "CVE-2026-149586",
+      "name": "Groundhogg 聯絡人 meta 寫入 user_id",
+      "pattern": "(?i)/gh/v4/contacts/[^\\s]{0,80}/meta[\\s\\S]{0,400}user_id|user_id[\\s\\S]{0,400}/gh/v4/contacts/[^\\s]{0,80}/meta",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "WordPress 外掛 Groundhogg",
+      "description": "比對 Groundhogg 的 /gh/v4/contacts/{ID}/meta 路徑，並同時出現 user_id。公開描述指此端點接受任意 meta key，包括 user_id，可導致接管管理員帳戶。",
+      "confidence": "high",
+      "false_positive_note": "合法寫入聯絡人 meta 時若同時帶 user_id 會命中；只匹配 contacts 路徑而不要求 meta 與 user_id 會誤擋正常聯絡人 API。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-008",
+      "cve": "CVE-2026-149586",
+      "name": "Groundhogg auto-login",
+      "pattern": "(?i)/auto-login/",
+      "score": 75,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress 外掛 Groundhogg",
+      "description": "偵測 Groundhogg 的 /auto-login/ 路徑。公開描述指攻擊者經此端點兌換仍有效的權限金鑰以取得管理員工作階段。此路徑亦用於正常自動登入，而且請求未必帶 user_id，所以只告警、不阻擋。",
+      "confidence": "low",
+      "false_positive_note": "正常自動登入會命中。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-009",
+      "cve": "CVE-2026-151529",
+      "name": "AzuraCast station mount／intro 路徑",
+      "pattern": "(?i)/api/station/[^\\s]{0,80}/mount[\\s\\S]{0,400}intro_path|intro_path[\\s\\S]{0,400}/api/station/[^\\s]{0,80}/mount",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "AzuraCast",
+      "description": "比對 AzuraCast 的 /api/station/{id}/mount 路徑，並同時出現 intro_path。公開描述指具掛載點管理權限的使用者可把 intro_path 設成設定檔路徑，再經 intro 端點讀取密碼。",
+      "confidence": "medium",
+      "false_positive_note": "管理員合法設定 intro_path 也會命中。已要求掛載點路徑與 intro_path 同時出現，避免單靠 intro_path 或其他掛載點管理請求被擋。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-010",
+      "cve": "CVE-2026-152132",
+      "name": "Directorist REST 訂單端點",
+      "pattern": "(?i)/wp-json/directorist/v1/orders",
+      "score": 75,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress Directorist",
+      "description": "偵測 Directorist 的 /wp-json/directorist/v1/orders。公開描述指 Subscriber 權限的已登入使用者可經此端點讀取全部訂單。合法讀取訂單也走同一路徑，所以只告警、不阻擋。",
+      "confidence": "medium",
+      "false_positive_note": "商店合法讀取訂單 API 會命中。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-011",
+      "cve": "CVE-2026-139814",
+      "name": "forklift-api secret-mutate webhook",
+      "pattern": "(?i)/secret-mutate",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "Red Hat MTV / forklift-api",
+      "description": "比對 MTV/forklift-api 公開描述中的 /secret-mutate admission webhook 路徑；未驗證呼叫者可令其回傳其他 namespace 的 ESXi 憑證。",
+      "confidence": "high",
+      "false_positive_note": "叢集內合法 admission 呼叫也會命中；應只在會暴露此 ClusterIP 的邊界啟用。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-012",
+      "cve": "CVE-2026-147450",
+      "name": "tarifflist.php flags 參數",
+      "pattern": "(?i)tarifflist\\.php.{0,120}flags=|flags=.{0,120}tarifflist\\.php",
+      "score": 75,
+      "action": "block",
+      "category": "direct",
+      "product": "LMS (Lan Management System)",
+      "description": "比對公開描述中的 tarifflist.php 與 flags 參數同時出現。",
+      "confidence": "high",
+      "false_positive_note": "若該頁面合法使用 flags 參數可能誤報。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-013",
+      "cve": "CVE-2026-151526",
+      "name": "AzuraCast /api/admin/api-keys 越權建立金鑰",
+      "pattern": "(?i)/api/admin/api-keys",
+      "score": 75,
+      "action": "alert",
+      "category": "direct",
+      "product": "AzuraCast",
+      "description": "偵測 AzuraCast 的 /api/admin/api-keys。公開描述指具 Administer API Keys 權限的使用者可經此端點為任意使用者（包括 Super Administrator）建立金鑰。正常管理員也會使用此端點，請求本身未必能分辨目標使用者，所以只告警、不阻擋。",
+      "confidence": "medium",
+      "false_positive_note": "合法建立 API 金鑰會命中。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-014",
+      "cve": "CVE-2026-129108",
+      "name": "Grails Spring Security REST OAuth 開放重定向",
+      "pattern": "(?i)/oauth/authenticate/",
+      "score": 55,
+      "action": "alert",
+      "category": "unscored",
+      "product": "Apache Grails Spring Security REST",
+      "description": "比對 /oauth/authenticate/<provider>。公開描述指可接受任意 URL 作為開放重定向。",
+      "confidence": "medium",
+      "false_positive_note": "標準 OAuth 流程常用類似路徑。",
+      "severity": "unscored"
+    },
+    {
+      "id": "2026-12-15-015",
+      "cve": "CVE-2026-133564",
+      "name": "ash_admin 可控 table 參數",
+      "pattern": "(?i)(?:ash_admin|ash-admin|/admin/).{0,200}[?&\\\"\\s]table=|[?&]table=[A-Za-z0-9_\\.-]{1,64}.{0,200}(?:ash_admin|ash-admin)",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "ash_admin",
+      "description": "偵測 AshAdmin 相關路徑與 table URL 參數。公開描述指 table 參數可被改為任意資料表。",
+      "confidence": "medium",
+      "false_positive_note": "polymorphic 資源的合法 table 切換會命中。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-016",
+      "cve": "CVE-2026-146736",
+      "name": "KiviCare appointmentStartDate 參數",
+      "pattern": "(?i)(?:kivicare|wc-ajax=kivicare|action[\"\\s:=]+kivicare).{0,200}appointmentStartDate|appointmentStartDate.{0,200}(?:kivicare|admin-ajax)",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress KiviCare",
+      "description": "偵測 KiviCare 相關請求中的 appointmentStartDate 參數（公開描述提及的 SQL 注入相關欄位）。未寫入利用內容，只標示特徵。",
+      "confidence": "medium",
+      "false_positive_note": "診所預約查詢會帶此參數。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-017",
+      "cve": "CVE-2025-12179",
+      "name": "Roneous 佈景 style/layout 參數",
+      "pattern": "(?i)(?:roneous|wp-content/themes/roneous).{0,120}(?:[?&]style=|layout-)|(?:[?&]style=|layout-).{0,120}(?:roneous|themes/roneous)",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "WordPress Roneous theme",
+      "description": "偵測 Roneous 佈景主題路徑與公開描述提及的 style／layout- 相關參數。",
+      "confidence": "medium",
+      "false_positive_note": "佈景自訂功能可能合法使用。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-018",
+      "cve": "CVE-2026-150223",
+      "name": "Invoice Ninja 密碼重設 Host 操控（路徑＋Host）",
+      "pattern": "(?i)(?:/password/reset|/reset-password|/forgot-password).{0,300}\"Host\"\\s*:\\s*\"[^\"]+\"",
+      "score": 45,
+      "action": "alert",
+      "category": "direct",
+      "product": "Invoice Ninja",
+      "description": "偵測密碼重設相關路徑。公開描述指 Host header 被用於組重設連結；WAF 全文含 headers JSON，但單憑 Host 無法區分合法代理，故低信心 detect。",
+      "confidence": "low",
+      "false_positive_note": "反向代理後的合法重設郵件流程會命中。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-019",
+      "cve": "CVE-2026-13403",
+      "name": "Trellix HX Console PDF 產生與 code 參數",
+      "pattern": "(?i)(?:pdf|wkhtml|phantom).{0,80}[?&\\\"\\s]code=|[?&]code=[^\\s]{1,200}.{0,80}(?:pdf|generate)",
+      "score": 55,
+      "action": "alert",
+      "category": "indirect",
+      "product": "Trellix HX Console",
+      "description": "公開描述指 HX Console 有未經認證的 PDF 產生端點，並接受 code 查詢參數。未公佈精確路徑，故以 PDF／code 組合作低信心偵測。",
+      "confidence": "low",
+      "false_positive_note": "其他 PDF 服務使用 code 參數會誤報。",
+      "severity": "indirect"
+    },
+    {
+      "id": "2026-12-15-020",
+      "cve": "CVE-2026-107101",
+      "name": "Trellix HX Host header 注入特徵（輔助）",
+      "pattern": "(?i)(?:hxconsole|fireeye|trellix|/hx/).{0,200}\"Host\"\\s*:\\s*\"[^\"]+\"",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "Trellix HX Console",
+      "description": "輔助偵測疑似 HX Console 流量。公開描述為 Host header injection 認證繞過，但 Host 本身是正常標頭，無法可靠阻擋。",
+      "confidence": "low",
+      "false_positive_note": "高。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-021",
+      "cve": "CVE-2026-149917",
+      "name": "請求 URI／路徑中的 PHP 代碼注入特徵",
+      "pattern": "(?i)(?:%3C\\?php|<\\?php|%3C\\?=|<\\?=|\\$_(?:GET|POST|REQUEST|SERVER)\\s*\\[)",
+      "score": 85,
+      "action": "block",
+      "category": "indirect",
+      "product": "TYPO3 StaticFileCache（通用 PHP-in-URI 特徵）",
+      "description": "比對請求路徑或全文中的 PHP 開始標記／超全域變數特徵。對 TYPO3 StaticFileCache 等「經請求 URI 注入 PHP 至快取」類問題有偵測價值；亦可能命中其他 PHP 注入探測。",
+      "confidence": "high",
+      "false_positive_note": "討論 PHP 語法的技術文件頁面可能誤報。",
+      "severity": "indirect"
+    },
+    {
+      "id": "2026-12-15-022",
+      "cve": "CVE-2026-138254",
+      "name": "TYPO3 表單佔位符二次解析（form framework）",
+      "pattern": "(?i)\\{[a-zA-Z0-9_\\.]+\\}.{0,40}\\{[a-zA-Z0-9_\\.]+\\}",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "TYPO3 CMS form framework",
+      "description": "偵測表單提交中多個 {placeholder} 風格字串。公開描述指 finisher 選項會二次解析佔位符而洩露伺服器參數；特徵較寬，僅 detect。",
+      "confidence": "low",
+      "false_positive_note": "許多模板／CMS 表單合法使用佔位符。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-023",
+      "cve": "CVE-2026-151641",
+      "name": "ToolJet join_tables／資料庫查詢建構特徵",
+      "pattern": "(?i)join_tables",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "ToolJet",
+      "description": "偵測公開描述提及的 join_tables 欄位名（ToolJet buildJoinQuery SQL 注入相關）。",
+      "confidence": "medium",
+      "false_positive_note": "ToolJet 合法查詢建構會帶此欄位。",
+      "severity": "critical"
+    },
+    {
+      "id": "2026-12-15-024",
+      "cve": "CVE-2026-133724",
+      "name": "Quantico lastConversations 端點",
+      "pattern": "(?i)lastConversations",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "Quantico Web Clibo Manager",
+      "description": "偵測公開描述中的 lastConversations 端點名稱。已認證攻擊者可取得其他成員個資與私訊。",
+      "confidence": "medium",
+      "false_positive_note": "其他聊天產品可能使用同名參數。",
+      "severity": "high"
+    },
+    {
+      "id": "2026-12-15-025",
+      "cve": "CVE-2026-119789",
+      "name": "forklift／MTV webhook 相關路徑",
+      "pattern": "(?i)(?:forklift|/secret-mutate|AdmissionReview)",
+      "score": 60,
+      "action": "alert",
+      "category": "direct",
+      "product": "kubev2v/forklift",
+      "description": "偵測與 kubev2v/forklift（MTV）相關的 AdmissionReview／secret-mutate 特徵；與 CVE-2026-139814 同類問題相關。",
+      "confidence": "medium",
+      "false_positive_note": "K8s 叢集內部合法 webhook 流量。",
+      "severity": "critical"
+    }
+  ],
+  "not_blockable": [
+    {
+      "cve": "CVE-2026-149352",
+      "name": "secunet konnektor PTV6，6.1.4 之前（今日摘要記為韌體 6.0.8 或之前）",
+      "product": "secunet konnektor PTV6",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "secunet konnektor 內部服務／XPath 過濾器問題，公開描述無外部 HTTP 端點名稱。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151911",
+      "name": "BaaRai ARTEX，0.7.1 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬競態／TOCTOU 或檔案權限問題，請求看起來與合法操作相同。"
+    },
+    {
+      "cve": "CVE-2026-150126",
+      "name": "AWS Defect Detection Application 的 Edge CV Portal，commit d02a182b 之前",
+      "product": "AWS Defect Detection Application 的 Edge CV Portal",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-150291",
+      "name": "AWS Defect Detection Application 的 Edge CV Portal，commit d02a182b 之前",
+      "product": "AWS Defect Detection Application 的 Edge CV Portal",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-151883",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬競態／TOCTOU 或檔案權限問題，請求看起來與合法操作相同。"
+    },
+    {
+      "cve": "CVE-2026-151906",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-151925",
+      "name": "BaaRai ARTEX，0.7.1 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-128787",
+      "name": "Mitsubishi Electric GX Works3，所有版本",
+      "product": "Mitsubishi Electric GX Works3",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬本機／桌面端漏洞，請求特徵不適用於 HTTP WAF。"
+    },
+    {
+      "cve": "CVE-2026-107111",
+      "name": "Pandora ITSM 5.0.109-260603",
+      "product": "Pandora ITSM 5.0.109-260603",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "Pandora ITSM 聊天／上傳／AJAX 相關，公開描述未給出可辨識的具體 URL 路徑；屬缺少認證或授權問題，公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-75788",
+      "name": "Pandora ITSM 5.0.109-260603",
+      "product": "Pandora ITSM 5.0.109-260603",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "Pandora ITSM 聊天／上傳／AJAX 相關，公開描述未給出可辨識的具體 URL 路徑；屬缺少認證或授權問題，公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-138659",
+      "name": "Zenitel VSFT（ipstweb 網頁介面），9.6.3.2 之前",
+      "product": "Zenitel VSFT（ipstweb 網頁介面）",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "Zenitel VSFT ipstweb 使用者管理表單缺認證，但公開描述未列出具體表單路徑。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-133833",
+      "name": "Progress ShareFile Storage Zones Controller 6.0.0 至 6.0.3",
+      "product": "Progress ShareFile Storage Zones Controller 6.0.0 至 6.0.3",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "ShareFile WOPI access token 真偽驗證不足；偽造 token 的請求可與合法 WOPI 請求外形相同。屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-135702",
+      "name": "ueberauth_apple 0.4.0 至 0.6.0 之前、0.6.1 至 0.8.0 之前",
+      "product": "ueberauth_apple 0.4.0 至 0.6.0 之前、0.6.1 至 0.8.0 之前",
+      "category": "direct",
+      "severity": "critical",
+      "reason": "屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-125944",
+      "name": "Valkey，7.2.17、8.0.14、8.1.13、9.0.9、9.1.5、9.2.2 之前（各分支）",
+      "product": "Valkey",
+      "category": "direct",
+      "severity": "high",
+      "reason": "Valkey（Redis 相容）協定層問題，非本 HTTP WAF 檢查範圍。主要不是 HTTP 應用層協定（或非經 WAF 的協定），無法用本原型的請求全文正則阻擋。"
+    },
+    {
+      "cve": "CVE-2026-151885",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬競態／TOCTOU 或檔案權限問題，請求看起來與合法操作相同。"
+    },
+    {
+      "cve": "CVE-2026-148487",
+      "name": "Eclipse Serializer 1.0.0 至 4.3.0",
+      "product": "Eclipse Serializer 1.0.0 至 4.3.0",
+      "category": "direct",
+      "severity": "high",
+      "reason": "Eclipse Serializer 反序列化／載入器問題，通常經應用物件流而非固定 HTTP 路徑。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151785",
+      "name": "JetBrains Hub，2026.3.2121 之前",
+      "product": "JetBrains Hub",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151509",
+      "name": "NocoDB，2026.10.2 之前",
+      "product": "NocoDB",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151642",
+      "name": "ToolJet，4.0.11-lts 之前",
+      "product": "ToolJet",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151894",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151898",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151907",
+      "name": "BaaRai ARTEX，0.7.2 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-151927",
+      "name": "BaaRai ARTEX，0.7.1 之前",
+      "product": "BaaRai ARTEX",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-149821",
+      "name": "TYPO3 CMS 核心（表單框架）；受影響分支的修正版為 10.4.64、11.5.58、12.4.53、13.4.42、14.3.14",
+      "product": "TYPO3 CMS 核心（表單框架）；受影響分支的修正版為 10.4.64、11.5.58、12.4.53、13.4.42、14.3.14",
+      "category": "direct",
+      "severity": "high",
+      "reason": "TYPO3 表單 finisher 佔位符屬後台可設定選項被濫用；與一般表單儲存請求外形相近。屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-75790",
+      "name": "Pandora ITSM 5.0.109-260603",
+      "product": "Pandora ITSM 5.0.109-260603",
+      "category": "direct",
+      "severity": "high",
+      "reason": "Pandora ITSM 聊天／上傳／AJAX 相關，公開描述未給出可辨識的具體 URL 路徑；屬缺少認證或授權問題，公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-123728",
+      "name": "Posit Shiny for Python 0.2.1 至 1.10.0 之前",
+      "product": "Posit Shiny for Python 0.2.1 至 1.10.0 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-127144",
+      "name": "djangorestframework-datatables，0.8.0 之前",
+      "product": "djangorestframework-datatables",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-138660",
+      "name": "Zenitel VSFT（ipstweb 網頁介面），9.6.3.2 之前",
+      "product": "Zenitel VSFT（ipstweb 網頁介面）",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-149891",
+      "name": "TYPO3 擴充 TYPO3 Content Blocks GUI，1.0.3 之前",
+      "product": "TYPO3 擴充 TYPO3 Content Blocks GUI",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151646",
+      "name": "RMQTT，0.24.0 或之前",
+      "product": "RMQTT",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151772",
+      "name": "RomM，5.5.0-beta.2 之前",
+      "product": "RomM",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-149355",
+      "name": "Shopware 6，6.6.10.23 或之前、6.7.13.1 或之前",
+      "product": "Shopware 6",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-150588",
+      "name": "TYPO3 擴充 xima-typo3-recordlist，15.1.1 之前",
+      "product": "TYPO3 擴充 xima-typo3-recordlist",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-150589",
+      "name": "TYPO3 擴充 xima-typo3-recordlist，15.1.1 之前",
+      "product": "TYPO3 擴充 xima-typo3-recordlist",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-152137",
+      "name": "TYPO3 擴充 Import & Export，1.1.6、2.0.7、3.3.3、4.6.1 之前（各分支）",
+      "product": "TYPO3 擴充 Import & Export",
+      "category": "direct",
+      "severity": "high",
+      "reason": "TYPO3 Import/Export 後台工作設定可讀寫受保護資料表；屬已認證後台設定濫用，請求與合法匯入工作相似。屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-147688",
+      "name": "BaaRai ARTEX 0.7.1",
+      "product": "BaaRai ARTEX 0.7.1",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-151513",
+      "name": "Axios 0.25.0 至 0.35.0 之前、1.0.0 至 1.21.0 之前",
+      "product": "Axios 0.25.0 至 0.35.0 之前、1.0.0 至 1.21.0 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-149184",
+      "name": "CodeQL CLI，2.5.6 或之後至 2.27.7 之前",
+      "product": "CodeQL CLI",
+      "category": "direct",
+      "severity": "high",
+      "reason": "CodeQL CLI 建置追蹤寫入憑證，屬本機 CLI／檔案權限問題。屬本機／桌面端漏洞，請求特徵不適用於 HTTP WAF。"
+    },
+    {
+      "cve": "CVE-2026-152067",
+      "name": "Axoflow AxoSyslog 4.7.1 至 4.31.0 之前",
+      "product": "Axoflow AxoSyslog 4.7.1 至 4.31.0 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "主要不是 HTTP 應用層協定（或非經 WAF 的協定），無法用本原型的請求全文正則阻擋。"
+    },
+    {
+      "cve": "CVE-2026-151900",
+      "name": "BaaRai ARTEX 0.6.0 至 0.7.2 之前",
+      "product": "BaaRai ARTEX 0.6.0 至 0.7.2 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬提示注入／代理沙箱問題，缺乏穩定、可安全比對的 HTTP 請求特徵（或特徵過寬）。"
+    },
+    {
+      "cve": "CVE-2026-151788",
+      "name": "JetBrains Hub，2026.3.2121 之前",
+      "product": "JetBrains Hub",
+      "category": "direct",
+      "severity": "high",
+      "reason": "JetBrains Hub 多租戶 Entra ID 帳戶接管，屬身份聯合設定／驗證邏輯。屬授權／身份判斷邏輯問題，惡意請求與正常請求在路徑／參數上無穩定可辨識差異。"
+    },
+    {
+      "cve": "CVE-2026-130606",
+      "name": "Progress ShareFile Storage Zones Controller 5.12.7 或之前",
+      "product": "Progress ShareFile Storage Zones Controller 5.12.7 或之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "屬本機／桌面端漏洞，請求特徵不適用於 HTTP WAF。"
+    },
+    {
+      "cve": "CVE-2026-10541",
+      "name": "Hitachi Energy MACH SCM server 4.00.0 至 4.42.0",
+      "product": "Hitachi Energy MACH SCM server 4.00.0 至 4.42.0",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-150196",
+      "name": "JetBrains Exposed，1.6.2 之前",
+      "product": "JetBrains Exposed",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-150197",
+      "name": "JetBrains Exposed，1.6.2 之前",
+      "product": "JetBrains Exposed",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-137151",
+      "name": "ash 2.19.0 至 3.42.1 之前",
+      "product": "ash 2.19.0 至 3.42.1 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-137158",
+      "name": "ash 2.19.0 至 3.42.0 之前",
+      "product": "ash 2.19.0 至 3.42.0 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-141257",
+      "name": "ash 1.52.0-rc.22 至 3.42.1 之前",
+      "product": "ash 1.52.0-rc.22 至 3.42.1 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-149518",
+      "name": "ash 3.4.44 至 3.42.0 之前",
+      "product": "ash 3.4.44 至 3.42.0 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151769",
+      "name": "AsyncSSH 1.13.1 至 2.24.2 之前",
+      "product": "AsyncSSH 1.13.1 至 2.24.2 之前",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-107110",
+      "name": "Pandora ITSM 5.0.109-260603",
+      "product": "Pandora ITSM 5.0.109-260603",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-133722",
+      "name": "Quantico Web Clibo Manager 1.25.8.13",
+      "product": "Quantico Web Clibo Manager 1.25.8.13",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-133723",
+      "name": "Quantico Web Clibo Manager 1.25.8.13",
+      "product": "Quantico Web Clibo Manager 1.25.8.13",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-133725",
+      "name": "Quantico Web Clibo Manager 1.25.8.13",
+      "product": "Quantico Web Clibo Manager 1.25.8.13",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-133726",
+      "name": "Quantico Web Clibo Manager 1.25.8.13",
+      "product": "Quantico Web Clibo Manager 1.25.8.13",
+      "category": "direct",
+      "severity": "high",
+      "reason": "公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-113467",
+      "name": "Apache Grails（GORM DISCRIMINATOR 多租戶），7.0.17、7.1.7、7.2.4、8.0.0 或之前",
+      "product": "Apache Grails（GORM DISCRIMINATOR 多租戶）",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-113634",
+      "name": "Apache Grails（GORM for Hibernate DISCRIMINATOR 多租戶），7.0.17、7.1.7、7.2.4、8.0.0 或之前",
+      "product": "Apache Grails（GORM for Hibernate DISCRIMINATOR 多租戶）",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-113635",
+      "name": "Apache Grails（GORM DISCRIMINATOR 多租戶），7.0.17、7.1.7、7.2.4、8.0.0 或之前",
+      "product": "Apache Grails（GORM DISCRIMINATOR 多租戶）",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-113636",
+      "name": "Apache Grails（GORM DISCRIMINATOR 多租戶，按 id 查找），7.0.17、7.1.7、7.2.4、8.0.0 或之前",
+      "product": "Apache Grails（GORM DISCRIMINATOR 多租戶",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-93663",
+      "name": "Apache Grails（GORM for MongoDB），7.0.16、7.1.6、7.2.3、8.0.0-M6 或之前",
+      "product": "Apache Grails（GORM for MongoDB）",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-129701",
+      "name": "Apache Grails Spring Security REST，7.0.17、7.1.7、7.2.4、8.0.0 或之前",
+      "product": "Apache Grails Spring Security REST",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-118031",
+      "name": "Apache Grails Spring Security，7.0.18、7.1.8、7.2.5、8.0.1 之前",
+      "product": "Apache Grails Spring Security",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apache Grails 框架層問題；公開描述未提供可收窄的單一 HTTP 端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-132385",
+      "name": "Apple iOS／iPadOS 27.3 之前",
+      "product": "Apple iOS／iPadOS 27.3 之前",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apple 平台／客戶端元件問題，非個人電腦版 HTTP WAF 可依請求特徵阻擋。屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-132452",
+      "name": "Apple Safari 27.3、iOS／iPadOS 27.3、macOS Golden Gate 27.3、visionOS 27.3 之前",
+      "product": "Apple Safari 27.3、iOS／iPadOS 27.3、macOS Golden Gate 27.3、visionOS 27.3 之前",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apple 平台／客戶端元件問題，非個人電腦版 HTTP WAF 可依請求特徵阻擋。屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-145424",
+      "name": "Apple Safari 27.3、iOS／iPadOS 27.3 及 26.7.4、macOS Golden Gate 27.3 等之前",
+      "product": "Apple Safari 27.3、iOS／iPadOS 27.3 及 26.7.4、macOS Golden Gate 27.3 等之前",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apple 平台／客戶端元件問題，非個人電腦版 HTTP WAF 可依請求特徵阻擋。屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-132474",
+      "name": "Apple macOS Golden Gate 27.3、Sequoia 15.8.4、Tahoe 26.7.4 之前",
+      "product": "Apple macOS Golden Gate 27.3、Sequoia 15.8.4、Tahoe 26.7.4 之前",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apple 平台／客戶端元件問題，非個人電腦版 HTTP WAF 可依請求特徵阻擋。屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-132548",
+      "name": "Apple iOS／iPadOS 27.3 之前",
+      "product": "Apple iOS／iPadOS 27.3 之前",
+      "category": "unscored",
+      "severity": "unscored",
+      "reason": "Apple 平台／客戶端元件問題，非個人電腦版 HTTP WAF 可依請求特徵阻擋。屬客戶端函式庫／SDK 問題，防護點不在反向代理所見的通用請求特徵。"
+    },
+    {
+      "cve": "CVE-2026-151302",
+      "name": "Tenda W18E 16.01.0.23(5258)",
+      "product": "Tenda W18E 16.01.0.23(5258)",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "路由器／韌體遠端指令注入；公開描述未指名具體參數或路徑（unknown processing）。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151994",
+      "name": "D-Link AQUILA PRO AI M32 1.03.01／1.10B02",
+      "product": "D-Link AQUILA PRO AI M32 1.03.01／1.10B02",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "路由器／韌體遠端指令注入；公開描述未指名具體參數或路徑（unknown processing）。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-115487",
+      "name": "Google MCP Toolbox（genai-toolbox）0.26.0 至 1.14.0",
+      "product": "Google MCP Toolbox（genai-toolbox）0.26.0 至 1.14.0",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "Google MCP Toolbox 缺認證執行特權工具；公開描述無固定 HTTP 路徑。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-151973",
+      "name": "Net-SNMP snmpd 5.10.pre2 至 5.10.rc2 之前",
+      "product": "Net-SNMP snmpd 5.10.pre2 至 5.10.rc2 之前",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "主要不是 HTTP 應用層協定（或非經 WAF 的協定），無法用本原型的請求全文正則阻擋。"
+    },
+    {
+      "cve": "CVE-2026-151668",
+      "name": "XWiki Pro Macros 1.31.0 至 1.31.3 之前（需手動安裝才受影響）",
+      "product": "XWiki Pro Macros 1.31.0 至 1.31.3 之前（需手動安裝才受影響）",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "XWiki Pro Macros 授權問題；公開描述未列出可安全比對的單一端點。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-147453",
+      "name": "Eclipse Mojarra 2.3.3.102 至 4.0.31、4.1.0 至 4.1.22、5.0.0-M1 至 5.0.0-M14",
+      "product": "Eclipse Mojarra 2.3.3.102 至 4.0.31、4.1.0 至 4.1.22、5.0.0-M1 至 5.0.0-M14",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "Eclipse Mojarra c:set 二次 EL 評估；惡意內容可藏於任意使用者可控欄位，無單一穩定請求特徵。僅有過於寬泛的產品名稱或通用 API，強行寫規則會大量誤報；待有更具體公開特徵再補。"
+    },
+    {
+      "cve": "CVE-2026-75789",
+      "name": "Pandora ITSM 5.0.109-260603",
+      "product": "Pandora ITSM 5.0.109-260603",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "Pandora ITSM 聊天／上傳／AJAX 相關，公開描述未給出可辨識的具體 URL 路徑；屬缺少認證或授權問題，公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-107105",
+      "name": "Trellix HX Console 10.0.5 及之前所有版本",
+      "product": "Trellix HX Console 10.0.5 及之前所有版本",
+      "category": "indirect",
+      "severity": "indirect",
+      "reason": "Trellix HX 全面授權繞過，公開描述未給可辨識請求特徵。公開描述未提供可辨識的 HTTP 端點、參數或標頭特徵；為免臆造端點，不建立規則。"
+    },
+    {
+      "cve": "CVE-2026-142461",
+      "name": "WordPress 外掛 Sunshine Photo Cart，3.8.3 或之前",
+      "product": "WordPress 外掛 Sunshine Photo Cart",
+      "category": "direct",
+      "severity": "high",
+      "reason": "Sunshine Photo Cart 授權繞過；公開描述雖提及 /wp/v2/posts，但此為幾乎所有 WordPress 站的標準 REST 路徑，單獨比對會大量誤報，故不建立規則。"
+    }
+  ],
+  "format_notes": {
+    "compatible_with": "/workspace/waf-rules/FORMAT.md",
+    "action": "block = 阻擋；alert/log = 只告警不阻擋（對齊原型載入器）",
+    "loader": "原型會載入目錄內所有 *.json；按 CVE+pattern 去重；每 60 秒檢查變更"
+  }
+}
