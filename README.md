@@ -2,8 +2,18 @@
 
 ## 中文簡介
 
-個人電腦版 WAF：載入每日 CVE 正則規則（啟動時載入、每 60 秒檢查變更、每日重新載入），並可從本項目的 GitHub Release 下載已簽名的規則更新（啟動時檢查一次，之後每 6 小時再檢查；簽名或校驗不通過時保留上一版規則）。偵測到的入站攻擊請求會被自動阻擋，符合 CVE 阻擋規則的請求也會被阻擋；後端回覆若含敏感資料（例如密碼、私鑰、API 金鑰、姓名、生日、證件號碼等），會被阻擋回傳。另提供網頁後台及設定頁，可選擇中文或英文界面。
+個人電腦版 WAF，以獨立視窗運行，界面可選中文或英文。程式載入每日 CVE 規則，並可從本項目的 GitHub Release 下載已簽名的規則更新。簽名或校驗不通過時，保留上一版規則。偵測到的入站攻擊請求會被阻擋，後端回覆若含敏感資料，會被阻擋回傳。
+
+目前版本另外提供速率限制、簡易機器人檢查、本機瀏覽器驗證、IP 允許與阻擋清單、按國家或地區阻擋、公開 IP 信譽清單、在界面新增自訂規則，以及較多內置通用攻擊規則。速率限制、機器人檢查、國家阻擋與信譽清單預設關閉，可在防護頁開啟。
+
+- 下載 macOS 版本（Apple Silicon 與 Intel）：[WAFPersonal-macos-access-controls.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-access-controls.dmg)
+- 每日規則：[rules/](https://github.com/projectanybody/waf/tree/main/rules)
 
 ## English Introduction
 
-Personal WAF that loads daily CVE regex rules (at startup, checking for changes every 60 seconds and reloading daily), and can download signed rule updates from this project's GitHub Release (checked at startup and every 6 hours; if the signature or checksum fails, the previous rules are kept). Detected inbound attack requests are blocked automatically, and requests matching a CVE blocking rule are blocked as well. Outgoing backend responses that contain sensitive data (such as passwords, private keys, API keys, names, dates of birth, or ID document numbers) are blocked before being returned. It includes a web dashboard and a settings page where the interface language can be set to Chinese or English.
+Personal WAF that runs in its own window, with a Chinese or English interface. It loads daily CVE rules and can download signed rule updates from this project's GitHub Release. If the signature or checksum fails, the previous rules are kept. Detected inbound attack requests are blocked, and backend responses that contain sensitive data are blocked before being returned.
+
+The current version also adds rate limiting, simplified bot checks, a local browser challenge, IP allow and block lists, country or region blocking, public IP reputation lists, custom rules created in the interface, and more built-in generic attack rules. Rate limiting, bot checks, country blocking, and reputation lists are off by default and can be enabled on the Protection page.
+
+- Download for macOS (Apple Silicon and Intel): [WAFPersonal-macos-access-controls.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-access-controls.dmg)
+- Daily rules: [rules/](https://github.com/projectanybody/waf/tree/main/rules)
