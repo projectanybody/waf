@@ -6,7 +6,9 @@
 
 目前版本另外提供速率限制、簡易機器人檢查、本機瀏覽器驗證、IP 允許與阻擋清單、按國家或地區阻擋、公開 IP 信譽清單、在界面新增自訂規則，以及較多內置通用攻擊規則。速率限制、機器人檢查、國家阻擋與信譽清單預設關閉，可在防護頁開啟。
 
-- 下載 macOS 版本（Apple Silicon 與 Intel）：[WAFPersonal-macos-access-controls.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-access-controls.dmg)
+目前版本會按 pf 要求的次序載入完整攔截規則。啟動後如果已勾選攔截所有入站 TCP，但 pf 規則沒有生效，會提示重新啟用。統計頁顯示本機所有網路介面的 Ingress 和 Egress，圖表有時間戳並分成 12 份；滑鼠移到對應位置會顯示實際時間和統計數量。
+
+- 下載 macOS 版本（Apple Silicon 與 Intel）：[WAFPersonal-macos-host-traffic.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-host-traffic.dmg)
 - 每日規則：[rules/](https://github.com/projectanybody/waf/tree/main/rules)
 
 ## English Introduction
@@ -15,5 +17,7 @@ Personal WAF that runs in its own window, with a Chinese or English interface. I
 
 The current version also adds rate limiting, simplified bot checks, a local browser challenge, IP allow and block lists, country or region blocking, public IP reputation lists, custom rules created in the interface, and more built-in generic attack rules. Rate limiting, bot checks, country blocking, and reputation lists are off by default and can be enabled on the Protection page.
 
-- Download for macOS (Apple Silicon and Intel): [WAFPersonal-macos-access-controls.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-access-controls.dmg)
+The current version loads full interception rules in the order pf requires. After startup, if intercept all inbound TCP is selected but the pf rules are not in effect, it prompts to re-enable them. The statistics page shows Ingress and Egress for all local network interfaces. The chart has timestamps and is divided into 12 parts. Moving the mouse to a position shows the actual time and the statistics.
+
+- Download for macOS (Apple Silicon and Intel): [WAFPersonal-macos-host-traffic.dmg](https://github.com/projectanybody/waf/releases/download/v0.1.0-macos-arm64/WAFPersonal-macos-host-traffic.dmg)
 - Daily rules: [rules/](https://github.com/projectanybody/waf/tree/main/rules)
